@@ -17,8 +17,7 @@ format (a consistent header + line-item-table layout), not arbitrary invoices. I
 
 Every field is reconciled (line items sum to subtotal, subtotal + tax = total) before you see it.
 
-Full design: [`docs/DESIGN.md`](docs/DESIGN.md). Build steps: [`docs/IMPLEMENTATION_PROMPTS.md`](docs/IMPLEMENTATION_PROMPTS.md).
-
+Full design: [`docs/DESIGN.md`](docs/DESIGN.md). 
 Layers are physically separated and the dependency direction is strict: **`frontend → api → backend`**.
 
 ```
@@ -58,7 +57,7 @@ pip install -r api/requirements.txt      # API layer
 > Python package, so pip can't install it. The test suite and mock demo run **without** it;
 > it's only needed to OCR real images. Verify with `tesseract --version`.
 
-### Credentials (only for real extraction — mock mode needs none)
+### Credentials
 
 Real extraction calls two hosted models. Put both in `docs/.env`:
 
