@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoice-extractor"
+version = "0.1.0"
+description = "LLM-based prompt workflow that extracts structured data from invoices (hybrid OCR + rules + Claude on Bedrock)."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2",
+    "pydantic-settings>=2",
+    "pdfplumber",
+    "pillow",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+ocr = ["pytesseract"]
+llm = ["anthropic[bedrock]", "huggingface_hub"]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.scripts]
+invoice-extract = "invoice_extractor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,27 @@
+{
+  "gt_parse": {
+    "header": {
+      "invoice_no": "INV-2012-001",
+      "invoice_date": "10/15/2012",
+      "seller": "Acme GmbH",
+      "seller_tax_id": "DE123",
+      "client": "Buyer Co",
+      "client_tax_id": "DE999"
+    },
+    "items": [
+      {
+        "item_desc": "Widget",
+        "item_qty": "2,00",
+        "item_net_price": "7,50",
+        "item_net_worth": "15,00",
+        "item_vat": "10%",
+        "item_gross_worth": "16,50"
+      }
+    ],
+    "summary": {
+      "total_net_worth": "15,00",
+      "total_vat": "1,50",
+      "total_gross_worth": "$16,50"
+    }
+  }
+}

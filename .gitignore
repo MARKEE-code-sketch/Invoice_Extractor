@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+
+# Virtualenvs
+.venv/
+venv/
+
+# Dataset (large; not checked in) — DESIGN §4
+data/
+
+# Secrets — never commit credentials
+docs/.env

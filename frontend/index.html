@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Invoice Extractor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;450;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF; --canvas:#FAF8F3; --canvas-2:#F4F1EA;
+    --ink:#0E1116; --ink-2:#3A3F4A; --faint:#9b9488;
+    --line:#ece7dd; --line-2:#e2dccf;
+    --blue:#1D4ED8; --blue-soft:#e7edfd;
+    --sage:#0E7C66; --sage-soft:#e2f1ec;
+    --peach:#C2410C; --peach-soft:#fbeadf;
+    --lilac:#6D28D9; --lilac-soft:#efe8fb;
+    --radius:0.875rem;
+    --soft:0 1px 2px rgba(14,17,22,.04), 0 1px 3px rgba(14,17,22,.03);
+    --lift:0 10px 34px rgba(14,17,22,.09);
+    --accent-bar:linear-gradient(90deg,var(--blue),var(--sage),var(--peach));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Inter",-apple-system,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(820px 420px at 88% -8%, rgba(29,78,216,.07) 0%, transparent 60%),
+      radial-gradient(640px 360px at -5% 4%, rgba(14,124,102,.07) 0%, transparent 58%),
+      radial-gradient(680px 460px at 60% 110%, rgba(194,65,12,.05) 0%, transparent 60%),
+      var(--canvas);
+  }
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 36px;max-width:1240px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--accent-bar);box-shadow:0 5px 16px rgba(29,78,216,.28);position:relative}
+  .logo::after{content:"";position:absolute;inset:9px;border-radius:4px;border:2px solid rgba(255,255,255,.9)}
+  .brand .wordmark{font-family:"Fraunces",serif;font-weight:600;font-size:19px;letter-spacing:-.2px}
+  .upload{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:none;font-weight:550;font-size:13.5px;padding:11px 19px;border-radius:11px;cursor:pointer;box-shadow:var(--soft);transition:.16s}
+  .upload:hover{transform:translateY(-1px);box-shadow:var(--lift)}
+  .upload:disabled{opacity:.55;cursor:default;transform:none;box-shadow:var(--soft)}
+
+  .hero{max-width:1240px;margin:0 auto;padding:10px 36px 6px}
+  .hero h1{font-family:"Fraunces",serif;font-weight:600;font-size:42px;line-height:1.06;letter-spacing:-.8px;max-width:700px}
+  .hero h1 em{
+    font-style:italic;position:relative;white-space:nowrap;
+    background:linear-gradient(95deg,var(--blue) 0%,var(--lilac) 45%,var(--peach) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  }
+  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.13em;border-radius:2px;background:linear-gradient(95deg,var(--blue),var(--lilac),var(--peach));opacity:.32}
+  .hero p{color:var(--ink-2);font-size:15.5px;margin-top:10px;max-width:560px;line-height:1.55}
+  .rule{max-width:1240px;margin:22px auto 0;padding:0 36px}
+  .rule .bar{height:3px;border-radius:3px;background:var(--accent-bar);opacity:.85}
+
+  .wrap{display:grid;grid-template-columns:0.82fr 1.18fr;gap:28px;padding:26px 36px 56px;max-width:1240px;margin:0 auto;align-items:start}
+
+  /* LEFT — document desk */
+  .desk{background:var(--canvas-2);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:var(--soft);overflow:hidden}
+  .desk .head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px}
+  .desk .head .name{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;font-weight:500;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);box-shadow:0 0 0 4px var(--canvas);flex:none}
+  .dot.loaded{background:var(--sage);box-shadow:0 0 0 4px var(--sage-soft)}
+  .desk .head .tag{font-family:"Fraunces",serif;font-style:italic;font-size:13px;color:var(--faint);flex:none}
+  .desk .canvas{padding:10px 22px 26px}
+  /* empty drop state */
+  .drop{margin:6px 0 14px;border:2px dashed var(--line-2);border-radius:12px;background:var(--paper);
+    padding:48px 24px;text-align:center;cursor:pointer;transition:.18s}
+  .drop:hover{border-color:var(--blue);background:#fdfdff}
+  .drop .ic{width:46px;height:46px;border-radius:12px;background:var(--accent-bar);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(29,78,216,.25)}
+  .drop b{display:block;font-size:14.5px;margin-bottom:3px}
+  .drop span{color:var(--faint);font-size:12.5px}
+  /* uploaded image */
+  .imgframe{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;
+    box-shadow:0 16px 40px rgba(14,17,22,.10), 0 2px 6px rgba(14,17,22,.05);transform:rotate(-.5deg)}
+  .imgframe img{display:block;width:100%;border-radius:6px}
+  .hidden{display:none !important}
+
+  /* RIGHT — data panel */
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--lift);overflow:hidden;min-height:280px}
+  .panel .cap{height:4px;background:var(--accent-bar)}
+  .pad{padding:24px 28px 28px}
+  .panel-title{font-family:"Fraunces",serif;font-size:21px;font-weight:600;letter-spacing:-.3px;margin-bottom:14px}
+
+  /* placeholder / loading / error */
+  .placeholder{color:var(--faint);font-size:14.5px;line-height:1.6;padding:30px 4px}
+  .placeholder .big{font-family:"Fraunces",serif;font-style:italic;font-size:18px;color:var(--ink-2);margin-bottom:6px}
+  .spinner{width:26px;height:26px;border:3px solid var(--line-2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:30px auto 14px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .errbox{background:var(--peach-soft);border:1px solid #f3cdb8;color:var(--peach);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5}
+
+  .badges{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:999px;background:var(--canvas);color:var(--ink-2);border:1px solid var(--line-2)}
+  .badge b{font-weight:600;color:var(--ink)}
+  .badge .d{width:7px;height:7px;border-radius:50%}
+  .badge.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .badge.sage{background:var(--sage-soft);color:var(--sage);border-color:transparent}
+  .badge.sage .d{background:var(--sage)}
+  .badge.peach{background:var(--peach-soft);color:var(--peach);border-color:transparent}
+  .badge.peach .d{background:var(--peach)}
+
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--faint);margin:26px 0 4px;font-weight:600}
+  .field{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .field:last-child{border:none}
+  .field .k{color:var(--ink-2);font-weight:450;flex:none}
+  .field .v{font-weight:600;text-align:right}
+  .field .v.empty{color:var(--faint);font-weight:450;font-style:italic}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+  thead th{text-align:left;color:var(--faint);font-weight:600;padding:9px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--line-2)}
+  tbody td{padding:13px 12px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border:none}
+  tbody tr:hover{background:var(--canvas)}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .desc{font-weight:500}
+
+  .totals{margin-top:18px;background:var(--canvas);border:1px solid var(--line-2);border-radius:12px;padding:16px 20px}
+  .totals .field{border-bottom:1px solid var(--line);padding:9px 0}
+  .totals .grand{padding-top:13px;margin-top:3px;border:none;border-top:1.5px solid var(--line-2)}
+  .totals .grand .k{color:var(--ink);font-weight:600;font-size:15px}
+  .totals .grand .v{font-family:"Fraunces",serif;font-size:23px;font-weight:600;color:var(--blue)}
+
+  .jsonbar{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:18px;border-top:1px dashed var(--line-2)}
+  .jsonbar h2{margin:0}
+  .toggle{font-size:12.5px;font-weight:550;color:var(--blue);background:var(--blue-soft);border:none;padding:7px 13px;border-radius:9px;cursor:pointer;transition:.15s}
+  .toggle:hover{background:#dde6fb}
+  pre{margin-top:14px;background:#fbfaf6;border:1px solid var(--line-2);border-radius:12px;padding:16px 18px;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;color:var(--ink-2);overflow:auto;max-height:360px;white-space:pre-wrap;word-break:break-word}
+
+  @media(max-width:920px){.wrap{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><div class="logo"></div><span class="wordmark">Invoice Extractor</span></div>
+    <button class="upload" id="uploadBtn">＋ Upload invoice</button>
+    <input type="file" id="file" accept="image/*" class="hidden"/>
+  </div>
+
+  <div class="hero">
+    <h1>Turn a standard invoice into <em>structured, validated</em> data.</h1>
+    <p>Tuned for the katanaml invoice format. OCR reads the page, a language model structures it, and every number is reconciled before you see it.</p>
+  </div>
+  <div class="rule"><div class="bar"></div></div>
+
+  <div class="wrap">
+    <!-- LEFT — document desk -->
+    <div class="desk">
+      <div class="head">
+        <span class="name"><span class="dot" id="srcDot"></span> <span id="srcName">No file selected</span></span>
+        <span class="tag">the source</span>
+      </div>
+      <div class="canvas">
+        <div class="drop" id="drop">
+          <div class="ic">↑</div>
+          <b>Drop an invoice image, or click to browse</b>
+          <span>PNG · JPG · TIFF</span>
+        </div>
+        <div class="imgframe hidden" id="imgframe"><img id="preview" alt="uploaded invoice"/></div>
+      </div>
+    </div>
+
+    <!-- RIGHT — data panel -->
+    <div class="panel">
+      <div class="cap"></div>
+      <div class="pad">
+        <div class="panel-title">Extracted data</div>
+
+        <!-- placeholder (initial) -->
+        <div id="placeholder" class="placeholder">
+          <div class="big">Nothing extracted yet.</div>
+          Upload an invoice on the left to see its structured fields, line items, and totals here.
+        </div>
+
+        <!-- loading -->
+        <div id="loading" class="placeholder hidden" style="text-align:center">
+          <div class="spinner"></div>
+          Reading the invoice… OCR → model → validation.
+        </div>
+
+        <!-- error -->
+        <div id="error" class="hidden" style="margin-top:8px"></div>
+
+        <!-- results -->
+        <div id="results" class="hidden">
+          <div class="badges" id="badges"></div>
+          <h2>Header</h2>
+          <div id="header"></div>
+          <h2>Line items</h2>
+          <table>
+            <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th></tr></thead>
+            <tbody id="items"></tbody>
+          </table>
+          <div class="totals" id="totals"></div>
+          <div class="jsonbar">
+            <h2>Raw output</h2>
+            <button class="toggle" id="jsonToggle">Show JSON</button>
+          </div>
+          <pre id="json" class="hidden"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_URL = "http://localhost:8000";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const show = (id) => $(id).classList.remove("hidden");
+  const hide = (id) => $(id).classList.add("hidden");
+
+  function fieldRow(k, v) {
+    const empty = v === null || v === undefined || v === "";
+    return `<div class="field"><span class="k">${k}</span>` +
+      `<span class="v${empty ? " empty" : ""}">${empty ? "not found" : esc(v)}</span></div>`;
+  }
+
+  function render(env) {
+    const inv = env.invoice || {};
+    const seller = inv.seller || {}, buyer = inv.buyer || {};
+
+    // badges — status colour: clean=sage, repaired=blue, needs_review=peach
+    const statusClass = env.status === "clean" ? "sage" : env.status === "needs_review" ? "peach" : "blue";
+    $("badges").innerHTML =
+      `<span class="badge blue">path&nbsp;<b>${esc(env.path_taken)}</b></span>` +
+      `<span class="badge">confidence&nbsp;<b>${Number(env.score).toFixed(2)}</b></span>` +
+      `<span class="badge ${statusClass}"><span class="d"></span> ${esc(env.status)}</span>`;
+
+    $("header").innerHTML =
+      fieldRow("Invoice number", inv.invoice_number) +
+      fieldRow("Issue date", inv.issue_date) +
+      fieldRow("Due date", inv.due_date) +
+      fieldRow("Currency", inv.currency) +
+      fieldRow("Seller", seller.name) +
+      fieldRow("Buyer", buyer.name);
+
+    const items = inv.line_items || [];
+    $("items").innerHTML = items.length
+      ? items.map(li => `<tr><td class="desc">${esc(li.description ?? "")}</td>` +
+          `<td class="num">${li.quantity ?? "—"}</td>` +
+          `<td class="num">${li.unit_price ?? "—"}</td>` +
+          `<td class="num">${li.amount ?? "—"}</td></tr>`).join("")
+      : `<tr><td colspan="4" style="color:var(--faint);font-style:italic">No line items found</td></tr>`;
+
+    const cur = inv.currency && inv.currency.length <= 3 ? inv.currency + " " : "";
+    const money = (x) => x == null ? "—" : cur + Number(x).toFixed(2);
+    $("totals").innerHTML =
+      `<div class="field"><span class="k">Subtotal</span><span class="v">${money(inv.subtotal)}</span></div>` +
+      `<div class="field"><span class="k">Tax</span><span class="v">${money(inv.tax)}</span></div>` +
+      `<div class="field grand"><span class="k">Total</span><span class="v">${money(inv.total)}</span></div>`;
+
+    $("json").textContent = JSON.stringify(env, null, 2);
+
+    hide("placeholder"); hide("loading"); hide("error");
+    show("results");
+  }
+
+  function showError(msg) {
+    hide("placeholder"); hide("loading"); hide("results");
+    $("error").innerHTML = `<div class="errbox"><b>Couldn't extract.</b><br>${esc(msg)}</div>`;
+    show("error");
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    // preview the chosen image in the desk
+    $("preview").src = URL.createObjectURL(file);
+    $("srcName").textContent = file.name;
+    $("srcDot").classList.add("loaded");
+    hide("drop"); show("imgframe");
+
+    hide("placeholder"); hide("results"); hide("error"); show("loading");
+    $("uploadBtn").disabled = true;
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const resp = await fetch(API_URL + "/extract", { method: "POST", body: fd });
+      if (!resp.ok) {
+        let detail = "HTTP " + resp.status;
+        try { detail = (await resp.json()).detail || detail; } catch {}
+        throw new Error(detail);
+      }
+      render(await resp.json());
+    } catch (e) {
+      showError(e.message + ` — is the API running on ${API_URL}? (start it with: LLM_MOCK=false uvicorn api.app:app)`);
+    } finally {
+      $("uploadBtn").disabled = false;
+    }
+  }
+
+  // wiring
+  $("uploadBtn").addEventListener("click", () => $("file").click());
+  $("drop").addEventListener("click", () => $("file").click());
+  $("file").addEventListener("change", (e) => handleFile(e.target.files[0]));
+  $("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").style.borderColor = "var(--blue)"; });
+  $("drop").addEventListener("dragleave", () => { $("drop").style.borderColor = ""; });
+  $("drop").addEventListener("drop", (e) => {
+    e.preventDefault(); $("drop").style.borderColor = "";
+    handleFile(e.dataTransfer.files[0]);
+  });
+  $("jsonToggle").addEventListener("click", () => {
+    const p = $("json"); p.classList.toggle("hidden");
+    $("jsonToggle").textContent = p.classList.contains("hidden") ? "Show JSON" : "Hide JSON";
+  });
+</script>
+</body>
+</html>

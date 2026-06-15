@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Design A — Split / Dark</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#11151f; --panel2:#161b27; --line:#222a3a;
+    --text:#e6e9ef; --muted:#8b95a7; --accent:#6ea8fe; --good:#3ddc97; --warn:#f5b94d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Inter",system-ui,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#16203a 0%,var(--bg) 55%);color:var(--text);min-height:100vh}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px}
+  .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#6ea8fe,#a36bfd)}
+  .upload{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#6ea8fe,#7c8cff);color:#0b0e14;border:none;font-weight:600;padding:9px 16px;border-radius:9px;cursor:pointer;font-size:13px}
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:28px;max-width:1200px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .imgcard{padding:0;position:relative}
+  .imgcard .lbl{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);padding:6px 11px;border-radius:8px;font-size:12px;color:var(--muted)}
+  .invoice-mock{aspect-ratio:3/4;background:#f7f8fb;color:#1a1d26;padding:34px 30px;font-size:12px;line-height:1.7}
+  .invoice-mock h3{font-size:20px;letter-spacing:3px;color:#444}
+  .invoice-mock .r{display:flex;justify-content:space-between;border-bottom:1px solid #e6e8ee;padding:5px 0}
+  .pad{padding:22px}
+  .badges{display:flex;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+  .badge b{color:var(--text);font-weight:600}
+  .badge.good{border-color:rgba(61,220,151,.3);color:var(--good)}
+  .badge.accent{border-color:rgba(110,168,254,.3);color:var(--accent)}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:22px 0 12px}
+  .field{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .field .k{color:var(--muted)}
+  .field .v{font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  td{padding:11px 10px;border-bottom:1px solid var(--line)}
+  tr:hover td{background:var(--panel2)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .totals{margin-top:14px;background:var(--panel2);border-radius:12px;padding:14px 18px}
+  .totals .field{border:none;padding:7px 0}
+  .totals .grand{font-size:17px;font-weight:700;color:var(--accent)}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><div class="logo"></div> Invoice Extractor</div>
+    <button class="upload">＋ Upload invoice</button>
+  </div>
+  <div class="wrap">
+    <div class="card imgcard">
+      <div class="lbl">Template1_Instance2.jpg</div>
+      <div class="invoice-mock">
+        <h3>INVOICE</h3>
+        <p style="color:#888;margin:4px 0 18px">No. INV-2012-001 · 15 Oct 2012</p>
+        <div class="r"><b>Thompson and Sons</b><span>Seller</span></div>
+        <div class="r"><span>16424 Timothy Mission, Markville</span><span></span></div>
+        <div class="r" style="margin-top:14px"><b>West Stanley Ltd</b><span>Buyer</span></div>
+        <div style="margin-top:24px">
+          <div class="r"><b>Item</b><b>Amount</b></div>
+          <div class="r"><span>New staff myself ×1</span><span>31.74</span></div>
+          <div class="r"><span>Team ×5</span><span>75.10</span></div>
+        </div>
+        <div class="r" style="margin-top:24px"><b>Subtotal</b><span>106.84</span></div>
+        <div class="r"><b>VAT</b><span>3.47</span></div>
+        <div class="r"><b>Total</b><b>€107.48</b></div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="badges">
+        <span class="badge accent">path <b>tier-2 · vision</b></span>
+        <span class="badge">confidence <b>0.92</b></span>
+        <span class="badge good">● clean</span>
+      </div>
+
+      <h2>Header</h2>
+      <div class="field"><span class="k">Invoice #</span><span class="v">INV-2012-001</span></div>
+      <div class="field"><span class="k">Issue date</span><span class="v">2012-10-15</span></div>
+      <div class="field"><span class="k">Currency</span><span class="v">EUR</span></div>
+      <div class="field"><span class="k">Seller</span><span class="v">Thompson and Sons</span></div>
+      <div class="field"><span class="k">Buyer</span><span class="v">West Stanley Ltd</span></div>
+
+      <h2>Line items</h2>
+      <table>
+        <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+        <tr><td>New staff myself</td><td class="num">1</td><td class="num">31.74</td><td class="num">31.74</td></tr>
+        <tr><td>Team</td><td class="num">5</td><td class="num">15.02</td><td class="num">75.10</td></tr>
+      </table>
+
+      <div class="totals">
+        <div class="field"><span class="k">Subtotal</span><span class="v">€106.84</span></div>
+        <div class="field"><span class="k">VAT</span><span class="v">€3.47</span></div>
+        <div class="field grand"><span>Total</span><span>€107.48</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

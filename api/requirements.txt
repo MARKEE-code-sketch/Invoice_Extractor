@@ -1,0 +1,5 @@
+# API layer dependencies. The backend package is installed separately:
+#   pip install -e backend
+fastapi
+uvicorn[standard]
+python-multipart

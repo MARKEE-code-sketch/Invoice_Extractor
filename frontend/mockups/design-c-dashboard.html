@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Design C — Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1117; --surface:#171a23; --surface2:#1d212c; --line:#262b38;
+    --text:#eceef3; --muted:#7e8696; --teal:#2dd4bf; --violet:#a78bfa; --amber:#fbbf24; --green:#34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(15,17,23,.8);backdrop-filter:blur(10px);z-index:5}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:600}
+  .mark{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 135deg,#2dd4bf,#a78bfa,#2dd4bf)}
+  .btn{background:var(--text);color:#0f1117;border:none;font-weight:600;font-size:13px;padding:9px 16px;border-radius:9px;cursor:pointer}
+  .container{max-width:1080px;margin:0 auto;padding:26px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .tile::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;opacity:.12;background:var(--teal)}
+  .tile.v::after{background:var(--violet)} .tile.a::after{background:var(--amber)} .tile.g::after{background:var(--green)}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px}
+  .tile .val{font-size:24px;font-weight:700;letter-spacing:-.5px}
+  .tile .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .teal{color:var(--teal)} .violet{color:var(--violet)} .green{color:var(--green)}
+  .cols{display:grid;grid-template-columns:1fr 1.3fr;gap:18px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h2::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--teal)}
+  .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row:last-child{border:none}
+  .row .k{color:var(--muted)} .row .v{font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:0 10px 11px;font-weight:600}
+  td{padding:12px 10px;border-top:1px solid var(--line)}
+  tr:hover td{background:var(--surface2)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .foot .grand{font-size:20px;font-weight:800;background:linear-gradient(90deg,#2dd4bf,#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  @media(max-width:880px){.tiles{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="brand"><div class="mark"></div> Invoice Extractor</div>
+    <button class="btn">＋ New extraction</button>
+  </div>
+
+  <div class="container">
+    <div class="tiles">
+      <div class="tile"><div class="k">Path taken</div><div class="val teal">tier-2</div><div class="sub">vision fallback</div></div>
+      <div class="tile v"><div class="k">Confidence</div><div class="val violet">0.92</div><div class="sub">extraction quality</div></div>
+      <div class="tile a"><div class="k">Latency</div><div class="val">1.84s</div><div class="sub">ocr + llm</div></div>
+      <div class="tile g"><div class="k">Status</div><div class="val green">clean ✓</div><div class="sub">numbers reconcile</div></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h2>Header</h2>
+        <div class="row"><span class="k">Invoice #</span><span class="v">INV-2012-001</span></div>
+        <div class="row"><span class="k">Issue date</span><span class="v">2012-10-15</span></div>
+        <div class="row"><span class="k">Currency</span><span class="v">EUR</span></div>
+        <div class="row"><span class="k">Seller</span><span class="v">Thompson and Sons</span></div>
+        <div class="row"><span class="k">Buyer</span><span class="v">West Stanley Ltd</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>Line items</h2>
+        <table>
+          <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+          <tr><td>New staff myself</td><td class="num">1</td><td class="num">31.74</td><td class="num">31.74</td></tr>
+          <tr><td>Team</td><td class="num">5</td><td class="num">15.02</td><td class="num">75.10</td></tr>
+        </table>
+        <div class="foot"><span style="color:var(--muted)">Subtotal €106.84 · VAT €3.47</span><span class="grand">€107.48</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
