@@ -115,16 +115,6 @@ never spends your HF credit. Run it explicitly:
 RUN_HF_TEST=1 LLM_MOCK=false pytest backend/tests/test_hf_live.py -q
 ```
 
-## Mock vs. real (offline by default)
-
-Both tiers run in **mock mode by default** — free, offline, deterministic — so tests, CI, and
-the everyday demo need no credentials or network. The `LLM_MOCK` env var controls it:
-
-| `LLM_MOCK`     | Behavior                                                                          |
-| -------------- | --------------------------------------------------------------------------------- |
-| unset / `true` | **Mock** — both tiers return a deterministic Invoice from the OCR text, offline.  |
-| `false`        | **Real** — Tier 1 calls HF (Qwen), Tier 2 calls Claude vision on Bedrock.         |
-
 Real run (credentials load from `docs/.env`):
 
 ```bash
